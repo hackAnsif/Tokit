@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">OMNIKIT</string>
+    <string name="app_tagline">Your Everyday Offline Toolbox</string>
+    <string name="offline_badge">100% Offline • No Internet Required</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_history">History</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Screen -->
+    <string name="search_placeholder">Search tools (e.g. Compress PDF, 100 KB, QR)…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="section_favorites">Quick Favorites</string>
+    <string name="section_frequent">Everyday Quick Tools</string>
+    <string name="section_frequent_used">Frequently Used</string>
+    <string name="section_categories">All Tool Categories</string>
+    <string name="section_recent_files">Recent Files</string>
+    <string name="section_recent_operations">Recent Operations</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_favorite_add">Pin to favorites</string>
+    <string name="action_favorite_remove">Remove from favorites</string>
+    <string name="empty_favorites_title">No favorite tools pinned yet</string>
+    <string name="empty_favorites_subtitle">Tap the star icon on any tool to keep it one tap away.</string>
+    <string name="empty_recent_files_title">No recent files yet</string>
+    <string name="empty_recent_files_subtitle">Files you browse or process offline will appear here.</string>
+    <string name="empty_recent_ops_title">No recent operations yet</string>
+    <string name="empty_recent_ops_subtitle">Completed PDF, image, ZIP, QR, or text tasks are logged locally here.</string>
+    <string name="search_empty_title">No matching tools found</string>
+    <string name="search_empty_subtitle">Try “Compress PDF”, “100 KB”, “PNG to JPG”, “Create QR”, or “ZIP”.</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_storage_title">Storage &amp; Output</string>
+    <string name="settings_output_location">Default output location</string>
+    <string name="settings_clear_history">Clear processing history</string>
+    <string name="settings_clear_temp">Clear temporary files</string>
+    <string name="settings_about_title">About OMNIKIT</string>
+    <string name="settings_app_info">App information</string>
+    <string name="settings_supported_formats">Supported formats</string>
+    <string name="settings_privacy_info">Privacy &amp; offline guarantee</string>
+    <string name="settings_licenses">Open-source licenses</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "OMNIKIT",
+  "description": "Your Everyday Offline Toolbox — PDF tools, image utilities, document scanner, file manager, ZIP, QR, text, and converters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
