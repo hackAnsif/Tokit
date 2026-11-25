@@ -467,9 +467,11 @@ private fun SettingsInfoDialogs(
                 title = { Text("Open-Source Licenses") },
                 text = {
                     Text(
-                        "• AndroidX Core, Lifecycle, Navigation, Room, DataStore (Apache 2.0)\n" +
+                        "• AndroidX Core, CameraX, DocumentFile, ExifInterface, Lifecycle, Navigation, Room, DataStore (Apache 2.0)\n" +
                             "• Jetpack Compose & Material 3 (Apache 2.0)\n" +
                             "• Kotlin Coroutines (Apache 2.0)\n" +
+                            "• Apache PDFBox-Android (Apache 2.0)\n" +
+                            "• ZXing Core (Apache 2.0)\n" +
                             "• Plus Jakarta Sans, Inter & JetBrains Mono fonts (SIL Open Font License 1.1)",
                     )
                 },

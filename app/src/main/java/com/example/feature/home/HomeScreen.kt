@@ -69,6 +69,7 @@ fun HomeScreen(
     onOpenFilesTab: () -> Unit,
     onOpenHistoryTab: () -> Unit,
     onOpenFavoritesTab: () -> Unit,
+    onOpenRecentFile: (RecentFileItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -262,7 +263,7 @@ fun HomeScreen(
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 state.recentFiles.forEach { file ->
-                                    RecentFileRowCard(file = file, onClick = onOpenFilesTab)
+                                    RecentFileRowCard(file = file, onClick = { onOpenRecentFile(file) })
                                 }
                             }
                         }
