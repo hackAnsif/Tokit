@@ -1,7 +1,7 @@
 package com.example.core.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,18 +63,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -86,7 +82,6 @@ import com.example.core.model.ToolCategory
 import com.example.core.model.ToolCategoryId
 import com.example.core.model.ToolDefinition
 import com.example.core.model.ToolIconType
-import com.example.ui.theme.BrandDeepIndigo
 import com.example.ui.theme.BrandSkyCyan
 import com.example.ui.theme.LocalOmniKitColors
 
@@ -98,57 +93,17 @@ fun OmniKitLogoMark(
     Surface(
         modifier = modifier.size(size),
         shape = RoundedCornerShape(14.dp),
-        color = BrandDeepIndigo,
+        color = Color(0xFF0A1531),
         shadowElevation = 2.dp,
     ) {
-        Canvas(modifier = Modifier.padding(7.dp)) {
-            val w = this.size.width
-            val h = this.size.height
-
-            // Top stacked diamond layer (sky cyan accent)
-            val topLayer = Path().apply {
-                moveTo(w * 0.5f, h * 0.06f)
-                lineTo(w * 0.88f, h * 0.25f)
-                lineTo(w * 0.5f, h * 0.44f)
-                lineTo(w * 0.12f, h * 0.25f)
-                close()
-            }
-            drawPath(
-                path = topLayer,
-                color = BrandSkyCyan,
-                style = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-
-            // Middle stacked layer (crisp white)
-            val midLayer = Path().apply {
-                moveTo(w * 0.14f, h * 0.43f)
-                lineTo(w * 0.5f, h * 0.61f)
-                lineTo(w * 0.86f, h * 0.43f)
-            }
-            drawPath(
-                path = midLayer,
-                color = Color.White,
-                style = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-
-            // Base toolbox body
-            drawRoundRect(
-                color = Color.White,
-                topLeft = Offset(w * 0.14f, h * 0.62f),
-                size = Size(w * 0.72f, h * 0.30f),
-                cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
-                style = Stroke(width = w * 0.09f),
-            )
-
-            // Toolbox latch accent
-            drawLine(
-                color = BrandSkyCyan,
-                start = Offset(w * 0.5f, h * 0.62f),
-                end = Offset(w * 0.5f, h * 0.77f),
-                strokeWidth = w * 0.10f,
-                cap = StrokeCap.Round,
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.img_tokit_icon),
+            contentDescription = stringResource(R.string.app_name),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(3.dp),
+        )
     }
 }
 

@@ -436,6 +436,6 @@ object NoteExporter {
             textSize = 9f
             textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText("OMNIKIT Notes • Page $pageNumber", pageWidth - 44f, pageHeight - 22f, footerPaint)
+        canvas.drawText("ToKit Notes • Page $pageNumber", pageWidth - 44f, pageHeight - 22f, footerPaint)
     }
 }

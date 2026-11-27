@@ -348,7 +348,7 @@ private fun QrGeneratorSection(
                         toolTitle = "Create QR Code",
                         categoryId = ToolCategoryId.QR,
                         summary = "Generated ${contentType.label} QR (${qrSizePx}px)",
-                        outputName = "omnikit_qr.png",
+                        outputName = "tokit_qr.png",
                         outputSizeBytes = null,
                     )
                 }.onFailure { err ->
@@ -395,7 +395,7 @@ private fun QrGeneratorSection(
                                 val folder = settingsRepository.outputFolder.first()
                                 savedOutput = storageHelper.saveBytesToUserOutput(
                                     bytes = bytes,
-                                    fileName = "omnikit_qr_${System.currentTimeMillis() % 10000}.png",
+                                    fileName = "tokit_qr_${System.currentTimeMillis() % 10000}.png",
                                     mimeType = "image/png",
                                     folderOption = folder,
                                 )

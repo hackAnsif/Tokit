@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "OMNIKIT"
+rootProject.name = "ToKit"
 
 include(":app")

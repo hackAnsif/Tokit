@@ -537,7 +537,7 @@ class OrganizerViewModel(
 
     fun shareCurrentNoteAsText() {
         val st = _editorState.value
-        val title = st.title.ifBlank { "OMNIKIT Note" }
+        val title = st.title.ifBlank { "ToKit Note" }
         val text = NoteExporter.buildPlainTextExport(title, st.folderName, st.document)
         storageHelper.shareText(text, title)
     }

@@ -284,7 +284,7 @@ fun SignatureMakerScreen(
                 OutlinedButton(
                     onClick = {
                         pendingExportItem = null
-                        val base = state.signatureName.trim().ifBlank { "omnikit_signature" }
+                        val base = state.signatureName.trim().ifBlank { "tokit_signature" }
                             .replace(Regex("[^A-Za-z0-9._-]"), "_")
                         exportPngLauncher.launch("$base.png")
                     },

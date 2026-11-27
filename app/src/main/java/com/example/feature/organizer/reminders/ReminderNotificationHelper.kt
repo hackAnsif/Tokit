@@ -31,7 +31,7 @@ object ReminderNotificationHelper {
                 "Offline Reminders",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Scheduled local reminders created in OMNIKIT"
+                description = "Scheduled local reminders created in ToKit"
                 enableVibration(true)
             }
             manager.createNotificationChannel(channel)
@@ -81,11 +81,11 @@ object ReminderNotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(title.ifBlank { "OMNIKIT Reminder" })
+            .setContentTitle(title.ifBlank { "ToKit Reminder" })
             .setContentText(description.ifBlank { "Scheduled offline reminder" })
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText(description.ifBlank { "Tap to open OMNIKIT Reminders." }),
+                    .bigText(description.ifBlank { "Tap to open ToKit Reminders." }),
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

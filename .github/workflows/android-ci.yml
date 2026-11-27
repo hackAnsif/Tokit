@@ -66,11 +66,11 @@ jobs:
             exit 1
           fi
           SHORT_SHA="${GITHUB_SHA::7}"
-          OUT_NAME="OMNIKIT-debug-run${{ github.run_number }}-${SHORT_SHA}.apk"
+          OUT_NAME="ToKit-debug-run${{ github.run_number }}-${SHORT_SHA}.apk"
           mkdir -p build-artifacts
           cp "$APK_PATH" "build-artifacts/$OUT_NAME"
           ls -lh "build-artifacts/$OUT_NAME"
-          echo "artifact_name=OMNIKIT-debug-run${{ github.run_number }}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=ToKit-debug-run${{ github.run_number }}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4

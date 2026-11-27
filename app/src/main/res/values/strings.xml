@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OMNIKIT</string>
+    <string name="app_name">ToKit</string>
     <string name="app_tagline">Your Everyday Offline Toolbox</string>
     <string name="offline_badge">100% Offline • No Internet Required</string>
 
@@ -40,7 +40,7 @@
     <string name="settings_output_location">Default output location</string>
     <string name="settings_clear_history">Clear processing history</string>
     <string name="settings_clear_temp">Clear temporary files</string>
-    <string name="settings_about_title">About OMNIKIT</string>
+    <string name="settings_about_title">About ToKit</string>
     <string name="settings_app_info">App information</string>
     <string name="settings_supported_formats">Supported formats</string>
     <string name="settings_privacy_info">Privacy &amp; offline guarantee</string>

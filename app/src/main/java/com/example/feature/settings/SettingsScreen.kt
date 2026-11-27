@@ -243,7 +243,7 @@ fun SettingsScreen(
                     SettingsRow(
                         icon = Icons.Filled.Info,
                         title = stringResource(R.string.settings_app_info),
-                        subtitle = "OMNIKIT v1.0 • Offline Everyday Toolbox",
+                        subtitle = "ToKit v1.0 • Offline Everyday Toolbox",
                         onClick = { activeDialog = SettingsDialogType.APP_INFO },
                         testTag = "settings_app_info",
                     )
@@ -377,7 +377,7 @@ private fun SettingsInfoDialogs(
                 onDismissRequest = onDismiss,
                 title = { Text("Clear processing history?") },
                 text = {
-                    Text("This removes recent file entries and operation history stored inside OMNIKIT. Original and exported files on your device remain untouched.")
+                    Text("This removes recent file entries and operation history stored inside ToKit. Original and exported files on your device remain untouched.")
                 },
                 confirmButton = {
                     TextButton(onClick = onConfirmClearHistory) {
@@ -393,10 +393,10 @@ private fun SettingsInfoDialogs(
         SettingsDialogType.APP_INFO -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { Text("OMNIKIT v1.0") },
+                title = { Text("ToKit v1.0") },
                 text = {
                     Text(
-                        "OMNIKIT — Your Everyday Offline Toolbox.\n\n" +
+                        "ToKit — Your Everyday Offline Toolbox.\n\n" +
                             "Built natively in Kotlin with Jetpack Compose & Material 3.\n" +
                             "• 9 focused utility modules\n" +
                             "• Zero advertisements\n" +
@@ -451,7 +451,7 @@ private fun SettingsInfoDialogs(
                 title = { Text("Privacy & Offline Guarantee") },
                 text = {
                     Text(
-                        "OMNIKIT does not request the INTERNET permission and never connects to remote servers, analytics SDKs, or cloud storage.\n\n" +
+                        "ToKit does not request the INTERNET permission and never connects to remote servers, analytics SDKs, or cloud storage.\n\n" +
                             "Every PDF, image, scan, ZIP archive, QR code, and text transformation runs exclusively on your phone's CPU and memory. Your files stay in your control via Android's Storage Access Framework and Photo Picker.",
                     )
                 },

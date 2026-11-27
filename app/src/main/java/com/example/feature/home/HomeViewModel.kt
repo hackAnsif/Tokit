@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 data class HomeUiState(
-    val greeting: String = "Welcome to OMNIKIT",
+    val greeting: String = "Welcome to ToKit",
     val searchQuery: String = "",
     val searchResults: List<ToolDefinition> = emptyList(),
     val favoriteTools: List<ToolDefinition> = emptyList(),

@@ -1,4 +1,4 @@
-name: Release OMNIKIT APK
+name: Release ToKit APK
 
 on:
   push:
@@ -99,13 +99,13 @@ jobs:
           fi
           mkdir -p release-apks
           TAG="${{ steps.meta.outputs.tag }}"
-          cp "$APK_PATH" "release-apks/OMNIKIT-${TAG}-release.apk"
-          ls -lh "release-apks/OMNIKIT-${TAG}-release.apk"
+          cp "$APK_PATH" "release-apks/ToKit-${TAG}-release.apk"
+          ls -lh "release-apks/ToKit-${TAG}-release.apk"
 
       - name: Upload Release APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMNIKIT-${{ steps.meta.outputs.tag }}-release-apk
+          name: ToKit-${{ steps.meta.outputs.tag }}-release-apk
           path: release-apks/*.apk
           retention-days: 90
 
@@ -113,6 +113,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: OMNIKIT ${{ steps.meta.outputs.tag }}
+          name: ToKit ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
           files: release-apks/*.apk

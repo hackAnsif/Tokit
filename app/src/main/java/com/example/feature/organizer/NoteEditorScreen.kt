@@ -109,7 +109,7 @@ fun NoteEditorScreen(
     }
 
     val baseFileName = remember(state.title) {
-        state.title.trim().ifBlank { "omnikit_note" }.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        state.title.trim().ifBlank { "tokit_note" }.replace(Regex("[^A-Za-z0-9._-]"), "_")
     }
     val exportTxtLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
@@ -169,7 +169,7 @@ fun NoteEditorScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete Note?") },
-            text = { Text("This permanently deletes the note and its private attachments from OMNIKIT.") },
+            text = { Text("This permanently deletes the note and its private attachments from ToKit.") },
             dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } },
             confirmButton = {
                 TextButton(onClick = {
@@ -392,7 +392,7 @@ fun NoteEditorScreen(
 
                     if (attachments.isEmpty()) {
                         Text(
-                            text = "Attach PDFs, photos, documents, or audio files. Files are copied into OMNIKIT private storage so they remain accessible offline.",
+                            text = "Attach PDFs, photos, documents, or audio files. Files are copied into ToKit private storage so they remain accessible offline.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -1,6 +1,6 @@
-# OMNIKIT — Your Everyday Offline Toolbox
+# ToKit — Your Everyday Offline Toolbox
 
-OMNIKIT is a 100% offline native Android utility suite built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, and **Android Storage Access Framework (SAF)**.
+ToKit is a 100% offline native Android utility suite built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, and **Android Storage Access Framework (SAF)**.
 It requests **zero `INTERNET` permission** and performs all file, PDF, image, scan, archive, QR, text, math, signature, and personal-organizer tasks on-device.
 
 ## Application Identity

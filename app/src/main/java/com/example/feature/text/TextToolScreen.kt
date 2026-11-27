@@ -169,7 +169,7 @@ fun TextToolScreen(
                 Button(
                     onClick = {
                         val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cb.setPrimaryClip(ClipData.newPlainText("OMNIKIT Text", text))
+                        cb.setPrimaryClip(ClipData.newPlainText("ToKit Text", text))
                         scope.launch { snackbarHostState.showSnackbar("Text copied") }
                     },
                     enabled = text.isNotEmpty(),
