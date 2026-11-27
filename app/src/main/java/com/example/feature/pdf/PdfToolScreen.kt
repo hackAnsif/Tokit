@@ -1,21 +1,18 @@
 package com.example.feature.pdf
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
-import android.net.Uri
+import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Info
@@ -57,26 +55,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -84,15 +78,21 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.catalog.ToolCatalog
+import com.example.core.data.local.SavedSignatureEntity
 import com.example.core.storage.StorageHelper
 import com.example.core.ui.components.ProcessingErrorCard
 import com.example.core.ui.components.ProcessingProgressCard
 import com.example.core.ui.components.ProcessingSuccessCard
 import com.example.core.ui.components.formatReadableBytes
 import com.example.feature.files.PdfViewerContent
+import com.example.feature.signature.SignatureDrawingPad
+import com.example.feature.signature.SignatureStroke
+import com.example.feature.signature.rememberSignaturePadController
 import com.example.ui.theme.LocalOmniKitColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.Path as ComposePath
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +109,7 @@ fun PdfToolScreen(
     LaunchedEffect(toolId) { viewModel.initTool(toolId) }
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val savedSignatures by viewModel.savedSignatures.collectAsStateWithLifecycle()
     val tool = ToolCatalog.toolById(toolId)
     val extColors = LocalOmniKitColors.current
 
@@ -405,12 +406,15 @@ fun PdfToolScreen(
                 "pdf_sign" -> {
                     PdfSignaturePanel(
                         state = state,
+                        savedSignatures = savedSignatures,
                         onPageChange = { idx ->
                             state.selectedPdfs.firstOrNull()?.let { viewModel.loadSignaturePreview(it.uri, idx) }
                         },
                         onPlacementChange = viewModel::setSignaturePlacement,
+                        onRenderDrawn = viewModel::rasterizeDrawnSignature,
                         onRenderTyped = viewModel::renderTypedSignature,
                         onApplySignature = viewModel::runSign,
+                        onApplySavedSignature = viewModel::runSignWithSaved,
                     )
                 }
             }
@@ -455,21 +459,30 @@ fun PdfToolScreen(
     }
 }
 
+private enum class PdfSignSource {
+    DRAW,
+    TYPE,
+    SAVED,
+}
+
 @Composable
 private fun PdfSignaturePanel(
     state: PdfToolUiState,
+    savedSignatures: List<SavedSignatureEntity>,
     onPageChange: (Int) -> Unit,
     onPlacementChange: (Float, Float, Float) -> Unit,
+    onRenderDrawn: (List<SignatureStroke>) -> Bitmap,
     onRenderTyped: (String) -> Bitmap,
     onApplySignature: (Bitmap) -> Unit,
+    onApplySavedSignature: (SavedSignatureEntity) -> Unit,
 ) {
     val extColors = LocalOmniKitColors.current
-    var useTyped by remember { mutableStateOf(false) }
+    var source by remember { mutableStateOf(PdfSignSource.DRAW) }
     var typedName by remember { mutableStateOf("") }
-    val strokes = remember { mutableStateListOf<List<Offset>>() }
-    var activeStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
-    var canvasWidthPx by remember { mutableStateOf(600f) }
-    var canvasHeightPx by remember { mutableStateOf(240f) }
+    val padController = rememberSignaturePadController(initialTransparentPreview = false)
+    var selectedSavedId by remember(savedSignatures) {
+        mutableStateOf(savedSignatures.firstOrNull()?.id)
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -489,66 +502,118 @@ private fun PdfSignaturePanel(
         }
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = !useTyped, onClick = { useTyped = false }, label = { Text("Draw Signature") })
-        FilterChip(selected = useTyped, onClick = { useTyped = true }, label = { Text("Type Signature") })
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = source == PdfSignSource.DRAW,
+            onClick = { source = PdfSignSource.DRAW },
+            label = { Text("Draw") },
+        )
+        FilterChip(
+            selected = source == PdfSignSource.TYPE,
+            onClick = { source = PdfSignSource.TYPE },
+            label = { Text("Type") },
+        )
+        FilterChip(
+            selected = source == PdfSignSource.SAVED,
+            onClick = { source = PdfSignSource.SAVED },
+            label = { Text("Saved (${savedSignatures.size})") },
+        )
     }
 
-    if (useTyped) {
-        OutlinedTextField(
-            value = typedName,
-            onValueChange = { typedName = it },
-            label = { Text("Type your name") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    } else {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, extColors.cardBorder),
-        ) {
-            Column {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp)
-                        .pointerInput(Unit) {
-                            canvasWidthPx = size.width.toFloat().coerceAtLeast(1f)
-                            canvasHeightPx = size.height.toFloat().coerceAtLeast(1f)
-                            detectDragGestures(
-                                onDragStart = { start -> activeStroke = listOf(start) },
-                                onDrag = { change, _ ->
-                                    change.consume()
-                                    activeStroke = activeStroke + change.position
-                                },
-                                onDragEnd = {
-                                    if (activeStroke.isNotEmpty()) {
-                                        strokes.add(activeStroke)
-                                        activeStroke = emptyList()
-                                    }
-                                },
-                            )
-                        },
+    when (source) {
+        PdfSignSource.DRAW -> {
+            SignatureDrawingPad(
+                controller = padController,
+                padHeight = 175.dp,
+                showBackgroundToggle = false,
+            )
+        }
+
+        PdfSignSource.TYPE -> {
+            OutlinedTextField(
+                value = typedName,
+                onValueChange = { typedName = it },
+                label = { Text("Type your name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        PdfSignSource.SAVED -> {
+            if (savedSignatures.isEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, extColors.cardBorder),
                 ) {
-                    val ink = Color(0xFF122A76)
-                    (strokes + listOf(activeStroke)).forEach { pts ->
-                        if (pts.size >= 2) {
-                            val p = ComposePath().apply {
-                                moveTo(pts.first().x, pts.first().y)
-                                pts.drop(1).forEach { lineTo(it.x, it.y) }
-                            }
-                            drawPath(p, color = ink, style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                        }
-                    }
+                    Text(
+                        "No saved signatures yet. Create & save reusable signatures in PDF Tools -> Signature Maker.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(14.dp),
+                    )
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(onClick = { strokes.clear(); activeStroke = emptyList() }) {
-                        Text("Clear pad")
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    savedSignatures.forEach { sig ->
+                        val isChosen = selectedSavedId == sig.id
+                        val thumb by produceState<ImageBitmap?>(initialValue = null, sig.imagePath, sig.updatedAt) {
+                            value = withContext(Dispatchers.IO) {
+                                val f = File(sig.imagePath)
+                                if (f.exists()) BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() else null
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { selectedSavedId = sig.id },
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(
+                                width = if (isChosen) 2.dp else 1.dp,
+                                color = if (isChosen) MaterialTheme.colorScheme.primary else extColors.cardBorder,
+                            ),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 86.dp, height = 40.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color(0xFFF8FAFC)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (thumb != null) {
+                                        Image(
+                                            bitmap = thumb!!,
+                                            contentDescription = sig.name,
+                                            contentScale = ContentScale.Fit,
+                                            modifier = Modifier.fillMaxSize().padding(4.dp),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = sig.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (isChosen) {
+                                    Icon(
+                                        Icons.Filled.CheckCircle,
+                                        contentDescription = "Selected signature",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -626,49 +691,25 @@ private fun PdfSignaturePanel(
         )
     }
 
+    val selectedSavedEntity = savedSignatures.firstOrNull { it.id == selectedSavedId }
+    val canApply = state.selectedPdfs.isNotEmpty() && !state.isProcessing && when (source) {
+        PdfSignSource.DRAW -> padController.strokes.isNotEmpty()
+        PdfSignSource.TYPE -> typedName.isNotBlank()
+        PdfSignSource.SAVED -> selectedSavedEntity != null
+    }
+
     Button(
         onClick = {
-            val bmp = if (useTyped) {
-                onRenderTyped(typedName)
-            } else {
-                rasterizeStrokesToBitmap(strokes, canvasWidthPx, canvasHeightPx)
+            when (source) {
+                PdfSignSource.DRAW -> onApplySignature(onRenderDrawn(padController.strokes.toList()))
+                PdfSignSource.TYPE -> onApplySignature(onRenderTyped(typedName))
+                PdfSignSource.SAVED -> selectedSavedEntity?.let(onApplySavedSignature)
             }
-            onApplySignature(bmp)
         },
-        enabled = state.selectedPdfs.isNotEmpty() && !state.isProcessing && (useTyped || strokes.isNotEmpty()),
+        enabled = canApply,
         modifier = Modifier.fillMaxWidth().height(50.dp),
         shape = RoundedCornerShape(14.dp),
     ) {
         Text("Apply Visual Signature")
     }
-}
-
-private fun rasterizeStrokesToBitmap(
-    strokes: List<List<Offset>>,
-    sourceWidth: Float,
-    sourceHeight: Float,
-): Bitmap {
-    val w = 640
-    val h = 220
-    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    bmp.eraseColor(android.graphics.Color.TRANSPARENT)
-    val canvas = Canvas(bmp)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(18, 42, 118)
-        style = Paint.Style.STROKE
-        strokeWidth = 7f
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    val sx = w / sourceWidth.coerceAtLeast(1f)
-    val sy = h / sourceHeight.coerceAtLeast(1f)
-    strokes.forEach { pts ->
-        if (pts.size >= 2) {
-            val path = Path()
-            path.moveTo(pts.first().x * sx, pts.first().y * sy)
-            pts.drop(1).forEach { path.lineTo(it.x * sx, it.y * sy) }
-            canvas.drawPath(path, paint)
-        }
-    }
-    return bmp
 }

@@ -8,6 +8,7 @@ import com.example.core.model.ToolIconType
 import com.example.ui.theme.CategoryCalcColor
 import com.example.ui.theme.CategoryFilesColor
 import com.example.ui.theme.CategoryImageColor
+import com.example.ui.theme.CategoryNotesColor
 import com.example.ui.theme.CategoryPdfColor
 import com.example.ui.theme.CategoryQrColor
 import com.example.ui.theme.CategoryScannerColor
@@ -77,9 +78,17 @@ object ToolCatalog {
             id = ToolCategoryId.CALCULATOR,
             title = "Calculator & Converter",
             shortTitle = "Calculator",
-            subtitle = "Arithmetic, units, storage & dates",
+            subtitle = "Standard, scientific, units & dates",
             accentColor = CategoryCalcColor,
             scheduledStep = 8,
+        ),
+        ToolCategory(
+            id = ToolCategoryId.NOTES,
+            title = "Notes & Organizer",
+            shortTitle = "Notes",
+            subtitle = "Rich notes, attachments, to-do, shopping & reminders",
+            accentColor = CategoryNotesColor,
+            scheduledStep = 9,
         ),
     )
 
@@ -174,6 +183,18 @@ object ToolCatalog {
             keywords = listOf("view pdf", "open pdf", "pdf reader", "search pdf"),
             scheduledStep = 3,
             workflowSummary = "Open any PDF -> Navigate pages, zoom, view thumbnails, search selectable text, or share.",
+        ),
+        ToolDefinition(
+            id = "signature_maker",
+            title = "Signature Maker",
+            shortTitle = "Signatures",
+            subtitle = "Draw, customize & export transparent PNG signatures",
+            categoryId = ToolCategoryId.PDF,
+            iconType = ToolIconType.SIGNATURE_MAKER,
+            keywords = listOf("signature maker", "create signature", "draw signature", "transparent png", "digital signature", "sign"),
+            scheduledStep = 9,
+            workflowSummary = "Draw smooth strokes -> Customize pen color & thickness -> Save locally or export transparent PNG -> Reuse in PDF signing.",
+            isQuickDefault = true,
         ),
 
         // Module 2: Image Tools (Step 4)
@@ -401,6 +422,18 @@ object ToolCatalog {
             workflowSummary = "Enter expressions with parentheses, decimals & percentages -> Accurate instant evaluation.",
         ),
         ToolDefinition(
+            id = "calc_scientific",
+            title = "Scientific Calculator",
+            shortTitle = "Scientific",
+            subtitle = "Trig (DEG/RAD), logs, powers, factorial, roots & memory",
+            categoryId = ToolCategoryId.CALCULATOR,
+            iconType = ToolIconType.CALC_SCIENTIFIC,
+            keywords = listOf("scientific calculator", "sin", "cos", "tan", "log", "ln", "sqrt", "factorial", "deg", "rad", "memory"),
+            scheduledStep = 9,
+            workflowSummary = "Switch DEG/RAD -> Compute trig, hyperbolic, log, roots, factorial & memory operations offline.",
+            isQuickDefault = true,
+        ),
+        ToolDefinition(
             id = "unit_converter",
             title = "Unit Converter",
             shortTitle = "Converters",
@@ -422,18 +455,81 @@ object ToolCatalog {
             scheduledStep = 8,
             workflowSummary = "Pick start and end dates -> View total days, weeks, and calendar breakdown.",
         ),
+
+        // Module 9: Notes & Personal Organizer
+        ToolDefinition(
+            id = "notes_organizer",
+            title = "Notes & Organizer",
+            shortTitle = "Organizer",
+            subtitle = "Rich notes, to-do lists, shopping lists & reminders",
+            categoryId = ToolCategoryId.NOTES,
+            iconType = ToolIconType.NOTES_ORGANIZER,
+            keywords = listOf("notes", "organizer", "rich text", "todo", "shopping list", "reminders", "personal organizer"),
+            scheduledStep = 9,
+            workflowSummary = "Manage rich-text notes with attachments, task lists, shopping lists & offline alarm reminders.",
+            isQuickDefault = true,
+        ),
+        ToolDefinition(
+            id = "rich_notes",
+            title = "Rich Notes Editor",
+            shortTitle = "Rich Notes",
+            subtitle = "Formatted notes, colours, headings, attachments & PDF/HTML export",
+            categoryId = ToolCategoryId.NOTES,
+            iconType = ToolIconType.NOTE_RICH_EDITOR,
+            keywords = listOf("rich notes", "rich text editor", "note editor", "export html", "export pdf", "attach file", "malayalam notes"),
+            scheduledStep = 9,
+            workflowSummary = "Create & edit rich notes -> Apply headings, styles, colors & attachments -> Auto-save & export TXT/HTML/PDF.",
+        ),
+        ToolDefinition(
+            id = "todo_lists",
+            title = "To-Do Lists",
+            shortTitle = "To-Do",
+            subtitle = "Task lists with priorities, due dates & progress tracking",
+            categoryId = ToolCategoryId.NOTES,
+            iconType = ToolIconType.TODO_LIST,
+            keywords = listOf("todo", "to-do", "tasks", "checklist", "due date", "priority"),
+            scheduledStep = 9,
+            workflowSummary = "Organize multiple task lists -> Set priority & due dates -> Reorder, sort & track completion.",
+        ),
+        ToolDefinition(
+            id = "shopping_lists",
+            title = "Shopping Lists",
+            shortTitle = "Shopping",
+            subtitle = "Groceries & shopping lists with quantities and units",
+            categoryId = ToolCategoryId.NOTES,
+            iconType = ToolIconType.SHOPPING_LIST,
+            keywords = listOf("shopping list", "groceries", "items", "buy", "quantities"),
+            scheduledStep = 9,
+            workflowSummary = "Create shopping lists -> Add items with quantity & unit -> Check off purchased items.",
+        ),
+        ToolDefinition(
+            id = "offline_reminders",
+            title = "Offline Reminders",
+            shortTitle = "Reminders",
+            subtitle = "Local date & time alarm notifications with reboot restore",
+            categoryId = ToolCategoryId.NOTES,
+            iconType = ToolIconType.REMINDER,
+            keywords = listOf("reminder", "alarm", "notification", "schedule", "offline reminder"),
+            scheduledStep = 9,
+            workflowSummary = "Schedule local reminders -> Automatically persisted & restored across restarts offline.",
+        ),
     )
 
     val supportedFormats: List<SupportedFormatGroup> = listOf(
         SupportedFormatGroup(
-            moduleName = "PDF Quick Tools",
-            formats = "PDF (.pdf), JPG/PNG images (for Images -> PDF)",
+            moduleName = "PDF Quick Tools & Signatures",
+            formats = "PDF (.pdf), JPG/PNG images, Transparent PNG Signatures",
             notes = "Visual signatures only; certificate-based digital signatures are not included.",
         ),
         SupportedFormatGroup(
             moduleName = "Image Tools",
             formats = "JPG, JPEG, PNG, WebP, BMP",
             notes = "Real pixel/encoder processing with transparency handling and EXIF removal.",
+        ),
+        SupportedFormatGroup(
+            moduleName = "Notes & Personal Organizer",
+            formats = "Structured Rich Notes (TXT, HTML, PDF export) & SAF File Attachments",
+            notes = "Full Unicode/Malayalam support with private offline attachment storage.",
         ),
         SupportedFormatGroup(
             moduleName = "File Manager & Viewers",

@@ -5,17 +5,22 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.core.data.local.SavedSignatureEntity
 import com.example.core.data.repository.SettingsRepository
 import com.example.core.data.repository.ToolboxRepository
 import com.example.core.model.ToolCategoryId
 import com.example.core.storage.SavedOutput
 import com.example.core.storage.StorageHelper
+import com.example.feature.signature.SignatureRepository
+import com.example.feature.signature.SignatureStroke
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -57,7 +62,11 @@ class PdfViewModel(
     private val storageHelper: StorageHelper,
     private val settingsRepository: SettingsRepository,
     private val toolboxRepository: ToolboxRepository,
+    private val signatureRepository: SignatureRepository,
 ) : ViewModel() {
+
+    val savedSignatures: StateFlow<List<SavedSignatureEntity>> = signatureRepository.observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _uiState = MutableStateFlow(PdfToolUiState())
     val uiState: StateFlow<PdfToolUiState> = _uiState.asStateFlow()
@@ -360,6 +369,45 @@ class PdfViewModel(
         }
     }
 
+    fun runSignWithSaved(entity: SavedSignatureEntity) {
+        val pdf = _uiState.value.selectedPdfs.firstOrNull() ?: return
+        val st = _uiState.value
+        launchPdfTask("Applying \"${entity.name}\"…") {
+            val bmp = signatureRepository.loadBitmap(entity)
+                ?: error("Could not load saved signature image")
+            val out = try {
+                processor.applyVisualSignature(
+                    uri = pdf.uri,
+                    pageIndex = st.signaturePageIndex,
+                    signatureBitmap = bmp,
+                    normalizedX = st.signatureNormX,
+                    normalizedY = st.signatureNormY,
+                    normalizedWidth = st.signatureNormWidth,
+                    onProgress = { p -> _uiState.update { it.copy(progress = p) } },
+                )
+            } finally {
+                bmp.recycle()
+            }
+            val base = pdf.name.removeSuffix(".pdf").removeSuffix(".PDF")
+            val name = "${base}_signed.pdf"
+            _uiState.update {
+                it.copy(
+                    isProcessing = false,
+                    outputFiles = listOf(out),
+                    outputMimeType = "application/pdf",
+                    outputSuggestedName = name,
+                    originalSizeBytes = pdf.sizeBytes,
+                    outputSizeBytes = out.length(),
+                    resultSummary = "Applied saved signature \"${entity.name}\" on page ${st.signaturePageIndex + 1}",
+                )
+            }
+            recordOp("pdf_sign", "Visual PDF Signature", "Signed ${pdf.name} with ${entity.name}", name, out.length())
+        }
+    }
+
+    fun rasterizeDrawnSignature(strokes: List<SignatureStroke>): Bitmap =
+        signatureRepository.processor.rasterizeTrimmedTransparentPng(strokes)
+
     fun renderTypedSignature(text: String): Bitmap = processor.renderTypedSignatureBitmap(text)
 
     fun saveOutputs() {
@@ -450,9 +498,10 @@ class PdfViewModel(
         private val storageHelper: StorageHelper,
         private val settingsRepository: SettingsRepository,
         private val toolboxRepository: ToolboxRepository,
+        private val signatureRepository: SignatureRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            PdfViewModel(processor, storageHelper, settingsRepository, toolboxRepository) as T
+            PdfViewModel(processor, storageHelper, settingsRepository, toolboxRepository, signatureRepository) as T
     }
 }

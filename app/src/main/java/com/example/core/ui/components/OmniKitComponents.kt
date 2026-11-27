@@ -23,15 +23,19 @@ import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.QrCode2
@@ -39,6 +43,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TextFields
@@ -603,13 +608,14 @@ fun categoryIcon(id: ToolCategoryId): ImageVector = when (id) {
     ToolCategoryId.QR -> Icons.Filled.QrCode2
     ToolCategoryId.TEXT -> Icons.Filled.TextFields
     ToolCategoryId.CALCULATOR -> Icons.Filled.Calculate
+    ToolCategoryId.NOTES -> Icons.Filled.EditNote
 }
 
 fun toolIcon(type: ToolIconType): ImageVector = when (type) {
     ToolIconType.PDF_COMPRESS -> Icons.Filled.Compress
     ToolIconType.PDF_MERGE, ToolIconType.PDF_SPLIT, ToolIconType.PDF_FROM_IMAGES,
     ToolIconType.PDF_TO_JPG, ToolIconType.PDF_VIEWER -> Icons.Filled.PictureAsPdf
-    ToolIconType.PDF_SIGN -> Icons.Filled.Draw
+    ToolIconType.PDF_SIGN, ToolIconType.SIGNATURE_MAKER -> Icons.Filled.Draw
     ToolIconType.PDF_ROTATE, ToolIconType.IMAGE_ROTATE -> Icons.Filled.RotateRight
     ToolIconType.IMAGE_COMPRESS, ToolIconType.IMAGE_TARGET_KB -> Icons.Filled.Compress
     ToolIconType.IMAGE_RESIZE -> Icons.Filled.PhotoSizeSelectLarge
@@ -624,8 +630,13 @@ fun toolIcon(type: ToolIconType): ImageVector = when (type) {
     ToolIconType.QR_SCAN -> Icons.Filled.QrCodeScanner
     ToolIconType.TEXT_EDITOR, ToolIconType.TEXT_CASE, ToolIconType.TEXT_CLEANUP -> Icons.Filled.TextFields
     ToolIconType.CALC_ARITHMETIC -> Icons.Filled.Calculate
+    ToolIconType.CALC_SCIENTIFIC -> Icons.Filled.Functions
     ToolIconType.UNIT_CONVERTER -> Icons.Filled.Transform
     ToolIconType.DATE_CALCULATOR -> Icons.Filled.DateRange
+    ToolIconType.NOTES_ORGANIZER, ToolIconType.NOTE_RICH_EDITOR -> Icons.Filled.EditNote
+    ToolIconType.TODO_LIST -> Icons.Filled.CheckCircle
+    ToolIconType.SHOPPING_LIST -> Icons.Filled.ShoppingCart
+    ToolIconType.REMINDER -> Icons.Filled.NotificationsActive
 }
 
 fun formatReadableBytes(bytes: Long): String {

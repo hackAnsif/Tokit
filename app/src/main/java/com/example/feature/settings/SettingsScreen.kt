@@ -398,7 +398,7 @@ private fun SettingsInfoDialogs(
                     Text(
                         "OMNIKIT — Your Everyday Offline Toolbox.\n\n" +
                             "Built natively in Kotlin with Jetpack Compose & Material 3.\n" +
-                            "• 8 focused utility modules\n" +
+                            "• 9 focused utility modules\n" +
                             "• Zero advertisements\n" +
                             "• Zero accounts or cloud servers\n" +
                             "• Zero internet permissions",

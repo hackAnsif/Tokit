@@ -74,6 +74,9 @@ import com.example.feature.home.HomeViewModel
 import com.example.feature.image.ImageProcessor
 import com.example.feature.image.ImageToolScreen
 import com.example.feature.image.ImageViewModel
+import com.example.feature.organizer.NoteEditorScreen
+import com.example.feature.organizer.OrganizerHubScreen
+import com.example.feature.organizer.OrganizerViewModel
 import com.example.feature.pdf.PdfProcessor
 import com.example.feature.pdf.PdfToolScreen
 import com.example.feature.pdf.PdfViewModel
@@ -84,6 +87,8 @@ import com.example.feature.scanner.DocumentScannerScreen
 import com.example.feature.scanner.ScannerViewModel
 import com.example.feature.settings.SettingsScreen
 import com.example.feature.settings.SettingsViewModel
+import com.example.feature.signature.SignatureMakerScreen
+import com.example.feature.signature.SignatureViewModel
 import com.example.feature.text.TextToolScreen
 import com.example.feature.zip.ZipProcessor
 import com.example.feature.zip.ZipToolScreen
@@ -96,6 +101,7 @@ object OmniRoutes {
     const val SETTINGS = "settings"
     const val CATEGORY = "category/{categoryId}"
     const val TOOL = "tool/{toolId}"
+    const val NOTE_EDITOR = "note_editor"
     const val VIEWER = "viewer?uri={uri}&name={name}&mime={mime}"
 
     fun categoryRoute(categoryId: ToolCategoryId): String = "category/${categoryId.name}"
@@ -176,6 +182,22 @@ fun OmniKitApp(
             processor = remember { PdfProcessor(context, appContainer.storageHelper) },
             storageHelper = appContainer.storageHelper,
             settingsRepository = appContainer.settingsRepository,
+            toolboxRepository = appContainer.toolboxRepository,
+            signatureRepository = appContainer.signatureRepository,
+        ),
+    )
+    val signatureViewModel: SignatureViewModel = viewModel(
+        factory = SignatureViewModel.Factory(
+            repository = appContainer.signatureRepository,
+            storageHelper = appContainer.storageHelper,
+            toolboxRepository = appContainer.toolboxRepository,
+        ),
+    )
+    val organizerViewModel: OrganizerViewModel = viewModel(
+        factory = OrganizerViewModel.Factory(
+            context = context,
+            repository = appContainer.organizerRepository,
+            storageHelper = appContainer.storageHelper,
             toolboxRepository = appContainer.toolboxRepository,
         ),
     )
@@ -371,14 +393,25 @@ fun OmniKitApp(
                             val onBack: () -> Unit = { navController.popBackStack() }
 
                             when (tool?.categoryId) {
-                                ToolCategoryId.PDF -> PdfToolScreen(
-                                    toolId = toolId,
-                                    viewModel = pdfViewModel,
-                                    storageHelper = appContainer.storageHelper,
-                                    isFavorite = isFav,
-                                    onToggleFavorite = onFav,
-                                    onBack = onBack,
-                                )
+                                ToolCategoryId.PDF -> {
+                                    if (toolId == "signature_maker") {
+                                        SignatureMakerScreen(
+                                            viewModel = signatureViewModel,
+                                            isFavorite = isFav,
+                                            onToggleFavorite = onFav,
+                                            onBack = onBack,
+                                        )
+                                    } else {
+                                        PdfToolScreen(
+                                            toolId = toolId,
+                                            viewModel = pdfViewModel,
+                                            storageHelper = appContainer.storageHelper,
+                                            isFavorite = isFav,
+                                            onToggleFavorite = onFav,
+                                            onBack = onBack,
+                                        )
+                                    }
+                                }
 
                                 ToolCategoryId.IMAGE -> ImageToolScreen(
                                     toolId = toolId,
@@ -434,6 +467,15 @@ fun OmniKitApp(
                                     onBack = onBack,
                                 )
 
+                                ToolCategoryId.NOTES -> OrganizerHubScreen(
+                                    toolId = toolId,
+                                    viewModel = organizerViewModel,
+                                    isFavorite = isFav,
+                                    onToggleFavorite = onFav,
+                                    onOpenNoteEditor = { navController.navigate(OmniRoutes.NOTE_EDITOR) },
+                                    onBack = onBack,
+                                )
+
                                 ToolCategoryId.FILES, null -> FilesScreen(
                                     viewModel = filesViewModel,
                                     storageHelper = appContainer.storageHelper,
@@ -443,6 +485,21 @@ fun OmniKitApp(
                                     },
                                 )
                             }
+                        }
+
+                        composable(
+                            route = OmniRoutes.NOTE_EDITOR,
+                            enterTransition = {
+                                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(240))
+                            },
+                            exitTransition = {
+                                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(220))
+                            },
+                        ) {
+                            NoteEditorScreen(
+                                viewModel = organizerViewModel,
+                                onBack = { navController.popBackStack() },
+                            )
                         }
 
                         composable(

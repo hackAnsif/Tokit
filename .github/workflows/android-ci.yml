@@ -1,0 +1,80 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-debug-apk:
+    name: Test & Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare consistent debug keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > debug.keystore
+            echo "Decoded debug.keystore from DEBUG_KEYSTORE_BASE64 secret."
+          elif [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "Decoded debug.keystore from repository debug.keystore.base64."
+          else
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret not configured; generating temporary debug.keystore. Installing over previous CI APKs may fail signature verification unless DEBUG_KEYSTORE_BASE64 is configured."
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run clean unit tests & assemble debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Verify debug APK output
+        id: apk_check
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -s "$APK_PATH" ]; then
+            echo "::error::Expected debug APK not found or empty at $APK_PATH"
+            exit 1
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          OUT_NAME="OMNIKIT-debug-run${{ github.run_number }}-${SHORT_SHA}.apk"
+          mkdir -p build-artifacts
+          cp "$APK_PATH" "build-artifacts/$OUT_NAME"
+          ls -lh "build-artifacts/$OUT_NAME"
+          echo "artifact_name=OMNIKIT-debug-run${{ github.run_number }}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk_check.outputs.artifact_name }}
+          path: build-artifacts/*.apk
+          retention-days: 30

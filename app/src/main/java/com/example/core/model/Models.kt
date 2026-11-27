@@ -22,6 +22,7 @@ enum class ToolCategoryId {
     QR,
     TEXT,
     CALCULATOR,
+    NOTES,
 }
 
 enum class ToolIconType {
@@ -33,6 +34,7 @@ enum class ToolIconType {
     PDF_SIGN,
     PDF_ROTATE,
     PDF_VIEWER,
+    SIGNATURE_MAKER,
     IMAGE_COMPRESS,
     IMAGE_TARGET_KB,
     IMAGE_RESIZE,
@@ -52,8 +54,14 @@ enum class ToolIconType {
     TEXT_CASE,
     TEXT_CLEANUP,
     CALC_ARITHMETIC,
+    CALC_SCIENTIFIC,
     UNIT_CONVERTER,
     DATE_CALCULATOR,
+    NOTES_ORGANIZER,
+    NOTE_RICH_EDITOR,
+    TODO_LIST,
+    SHOPPING_LIST,
+    REMINDER,
 }
 
 data class ToolCategory(

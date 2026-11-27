@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag (e.g. v1.0.0). Leave empty for automatic v1.0.<run_number>'
+        description: 'Release tag (e.g. v1.1.0). Leave empty for automatic v1.0.<run_number>'
         required: false
         default: ''
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: Build & Release APK
+    name: Test & Build Signed Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -32,14 +32,34 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Prepare debug keystore from repository
+      - name: Accept Android SDK licenses
         run: |
-          if [ -f debug.keystore.base64 ]; then
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate release signing secrets
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are required (RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD). Production releases never fall back to a debug APK. See README.md for setup instructions."
+            exit 1
+          fi
+
+      - name: Prepare debug & release keystores
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > debug.keystore
+          elif [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           else
             keytool -genkeypair -v -keystore debug.keystore \
@@ -47,9 +67,7 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-
-      - name: Run unit tests
-        run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest"
+          echo "$RELEASE_KEYSTORE_B64" | base64 -d > my-upload-key.jks
 
       - name: Resolve release tag
         id: meta
@@ -63,31 +81,33 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build APK
+      - name: Run clean unit tests & assemble signed release APK
         env:
-          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          chmod +x ./gradlew
+          ./gradlew clean testDebugUnitTest assembleRelease --stacktrace
+
+      - name: Verify signed release APK
+        run: |
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -s "$APK_PATH" ]; then
+            echo "::error::Signed release APK was not generated at $APK_PATH"
+            exit 1
+          fi
           mkdir -p release-apks
           TAG="${{ steps.meta.outputs.tag }}"
+          cp "$APK_PATH" "release-apks/OMNIKIT-${TAG}-release.apk"
+          ls -lh "release-apks/OMNIKIT-${TAG}-release.apk"
 
-          if [ -n "$RELEASE_KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$RELEASE_KEYSTORE_B64" | base64 -d > my-upload-key.jks
-            export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
-            gradle :app:assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk "release-apks/OMNIKIT-${TAG}-release.apk"
-          else
-            gradle :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk "release-apks/OMNIKIT-${TAG}.apk"
-          fi
-
-      - name: Upload APK workflow artifact
+      - name: Upload Release APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMNIKIT-${{ steps.meta.outputs.tag }}-apk
+          name: OMNIKIT-${{ steps.meta.outputs.tag }}-release-apk
           path: release-apks/*.apk
-          retention-days: 30
+          retention-days: 90
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
