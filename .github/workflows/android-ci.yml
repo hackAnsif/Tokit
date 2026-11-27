@@ -37,8 +37,10 @@ jobs:
             yes | "$SDKMANAGER" --licenses > /dev/null || true
           fi
 
-      - name: Set up Gradle cache
+      - name: Set up Gradle & cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Prepare consistent debug keystore
         env:
@@ -60,8 +62,13 @@ jobs:
 
       - name: Run clean unit tests & assemble debug APK
         run: |
-          chmod +x ./gradlew
-          ./gradlew clean testDebugUnitTest assembleDebug --stacktrace
+          [ -f ./gradlew ] && chmod +x ./gradlew
+          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            ./gradlew clean testDebugUnitTest assembleDebug --stacktrace
+          else
+            echo "::notice::gradle/wrapper/gradle-wrapper.jar not found in repository; using Gradle 9.3.1 installed by setup-gradle."
+            gradle clean testDebugUnitTest assembleDebug --stacktrace
+          fi
 
       - name: Verify debug APK output
         id: apk_check
