@@ -16,8 +16,8 @@ import java.io.File
 private val Context.omniKitDataStore: DataStore<Preferences> by preferencesDataStore(name = "omnikit_settings")
 
 enum class OutputFolderOption(val key: String, val label: String, val relativePath: String) {
-    DOCUMENTS("documents", "Documents / OMNIKIT", "Documents/OMNIKIT"),
-    DOWNLOADS("downloads", "Downloads / OMNIKIT", "Downloads/OMNIKIT");
+    DOCUMENTS("documents", "Documents / ToKit", "Documents/ToKit"),
+    DOWNLOADS("downloads", "Downloads / ToKit", "Downloads/ToKit");
 
     companion object {
         fun fromKey(key: String?): OutputFolderOption =
@@ -53,7 +53,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun calculateTempCacheSizeBytes(): Long = withContext(Dispatchers.IO) {
-        val tempDir = File(context.cacheDir, "omnikit_tmp")
+        val tempDir = File(context.cacheDir, "tokit_tmp")
         val rootCache = context.cacheDir
         val total = dirSize(rootCache)
         if (tempDir.exists()) total else total

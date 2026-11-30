@@ -80,7 +80,7 @@ object ReminderNotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(title.ifBlank { "ToKit Reminder" })
             .setContentText(description.ifBlank { "Scheduled offline reminder" })
             .setStyle(

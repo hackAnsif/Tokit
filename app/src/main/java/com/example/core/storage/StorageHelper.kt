@@ -69,9 +69,9 @@ class StorageHelper(private val context: Context) {
     fun openInputStream(uri: Uri): InputStream? =
         context.contentResolver.openInputStream(uri)
 
-    suspend fun copyUriToTempFile(uri: Uri, prefix: String = "omnikit_", suffix: String = ".tmp"): File =
+    suspend fun copyUriToTempFile(uri: Uri, prefix: String = "tokit_", suffix: String = ".tmp"): File =
         withContext(Dispatchers.IO) {
-            val tempDir = File(context.cacheDir, "omnikit_tmp").apply { mkdirs() }
+            val tempDir = File(context.cacheDir, "tokit_tmp").apply { mkdirs() }
             val outFile = File.createTempFile(prefix, suffix, tempDir)
             context.contentResolver.openInputStream(uri)?.use { input ->
                 outFile.outputStream().use { output ->
@@ -81,8 +81,8 @@ class StorageHelper(private val context: Context) {
             outFile
         }
 
-    fun createTempFile(prefix: String = "omnikit_", suffix: String = ".tmp"): File {
-        val tempDir = File(context.cacheDir, "omnikit_tmp").apply { mkdirs() }
+    fun createTempFile(prefix: String = "tokit_", suffix: String = ".tmp"): File {
+        val tempDir = File(context.cacheDir, "tokit_tmp").apply { mkdirs() }
         return File.createTempFile(prefix, suffix, tempDir)
     }
 
@@ -131,9 +131,9 @@ class StorageHelper(private val context: Context) {
                 else -> MediaStore.Files.getContentUri("external")
             }
             val relPath = when {
-                isImage -> "${Environment.DIRECTORY_PICTURES}/OMNIKIT"
-                folderOption == OutputFolderOption.DOWNLOADS -> "${Environment.DIRECTORY_DOWNLOADS}/OMNIKIT"
-                else -> "${Environment.DIRECTORY_DOCUMENTS}/OMNIKIT"
+                isImage -> "${Environment.DIRECTORY_PICTURES}/ToKit"
+                folderOption == OutputFolderOption.DOWNLOADS -> "${Environment.DIRECTORY_DOWNLOADS}/ToKit"
+                else -> "${Environment.DIRECTORY_DOCUMENTS}/ToKit"
             }
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, sanitizedName)
@@ -168,7 +168,7 @@ class StorageHelper(private val context: Context) {
             val baseDir = context.getExternalFilesDir(
                 if (mimeType.startsWith("image/")) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_DOCUMENTS,
             ) ?: context.filesDir
-            val outDir = File(baseDir, "OMNIKIT").apply { mkdirs() }
+            val outDir = File(baseDir, "ToKit").apply { mkdirs() }
             val target = uniqueFile(outDir, sanitizedName)
             target.outputStream().use { out -> writer(out) }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
@@ -177,7 +177,7 @@ class StorageHelper(private val context: Context) {
                 displayName = target.name,
                 mimeType = mimeType,
                 sizeBytes = target.length(),
-                locationLabel = "OMNIKIT/${target.name}",
+                locationLabel = "ToKit/${target.name}",
             )
         }
     }
@@ -193,40 +193,46 @@ class StorageHelper(private val context: Context) {
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
     fun shareUri(uri: Uri, mimeType: String, title: String = "Share file") {
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(shareIntent, title).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
         }
-        val chooser = Intent.createChooser(shareIntent, title).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(chooser)
     }
 
     fun shareMultipleUris(uris: List<Uri>, mimeType: String = "*/*", title: String = "Share files") {
         if (uris.isEmpty()) return
-        val shareIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = mimeType
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching {
+            val shareIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = mimeType
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(shareIntent, title).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
         }
-        val chooser = Intent.createChooser(shareIntent, title).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(chooser)
     }
 
-    fun shareText(text: String, subject: String = "Shared from OMNIKIT") {
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, subject)
-            putExtra(Intent.EXTRA_TEXT, text)
+    fun shareText(text: String, subject: String = "Shared from ToKit") {
+        runCatching {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            val chooser = Intent.createChooser(intent, subject).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
         }
-        val chooser = Intent.createChooser(intent, subject).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(chooser)
     }
 
     fun openWithExternalApp(uri: Uri, mimeType: String): Boolean {
